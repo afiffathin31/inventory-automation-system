@@ -1,150 +1,282 @@
-``markdown
-Inventory Automation System 🚀
+# Inventory Automation System
 
-Sistem automasi inventory modern berbasis FastAPI, PostgreSQL, ETL Pipeline, dan Dashboard Analytics (Metabase) yang mensimulasikan backend warehouse management system (WMS).
+Sistem automasi inventory berbasis **FastAPI, PostgreSQL, ETL Pipeline, dan Dashboard Analytics (Metabase)** yang dirancang untuk mensimulasikan backend sistem **Warehouse Management System (WMS)** modern.
 
-Portfolio project untuk Backend/Data/AI Engineer yang mendemonstrasikan:
-• API ingestion transaksi real-time
-• Perhitungan stok otomatis dari ledger
-• ETL pipeline untuk data eksternal
-• Deteksi low stock & alert system
-• Analytics dashboard dengan Metabase
+Project ini menunjukkan bagaimana sistem inventory modern mengintegrasikan:
 
-🏗️ Arsitektur Sistem
+- API ingestion transaksi
+- perhitungan stok otomatis
+- pipeline ETL
+- deteksi anomali stok
+- dashboard analitik inventory
 
-`mermaid
-graph TD
-    A[External Client / WMS / ERP] --> B[FastAPI Transaction API]
-    B --> C[PostgreSQL Database]
-    C --> D[Stock Engine]
-    C --> E[Snapshot Job]
-    C --> F[Low Stock Alert]
-    D --> G[Metabase Dashboard]
-    E --> G
-    F --> H[Alert Notifications]
-    
-    style B fill:#4CAF50
-    style C fill:#2196F3
-    style G fill:#FF9800
-`
+Project ini dibuat sebagai **portfolio project untuk Backend Engineer, Data Engineer, atau AI Engineer**.
 
-✨ Fitur Utama
-Transaction API /transactions (POST)
-• IN: Barang masuk (+qty)
-• OUT: Barang keluar (-qty)  
-• ADJUSTMENT: Koreksi stok
-• Validasi: No negative stock, warehouse validation
+---
 
-Real-time Stock Calculation
-Stok dihitung dari transaction ledger:
+# Arsitektur Sistem
 
-`sql
-SELECT 
-    sku,
-    warehouseid,
-    SUM(CASE 
-        WHEN type='IN' THEN qty 
-        WHEN type='OUT' THEN -qty 
-        ELSE 0 
-    END) AS currentstock
-FROM transactions 
-GROUP BY sku, warehouseid;
-`
+## System Architecture
 
-ETL Pipeline etl/loadtransactions.py
-• Load CSV transaksi ke PostgreSQL
-• Simulasi integrasi ERP/WMS/Supplier
+```text
+External Client / Warehouse System
+            │
+            ▼
+     FastAPI Transaction API
+            │
+            ▼
+        PostgreSQL Database
+            │
+   ┌────────┼────────┐
+   ▼                 ▼
+Stock Calculation   Snapshot Job
+   │                 │
+   ▼                 ▼
+Metabase Dashboard   Alert System
 
-Daily Snapshot Job jobs/snapshotjob.py
-• Snapshot stok harian untuk trend analysis
-• Historical inventory monitoring
+Fitur Sistem
+1. Inventory Transaction API
 
-Low Stock Alert alerts/lowstockalert.py
-• Deteksi stok < safetystock
-• Auto-generate reorder alerts
+Endpoint utama:
+POST /transactions
 
-📁 Struktur Project
+Jenis transaksi yang didukung:
 
-`
-inventory-automation-system/
-├── api/
-│   ├── main.py                 # FastAPI app
-│   ├── routes/                 # API endpoints
-│   └── schemas/                # Pydantic models
-├── database/
-│   └── db.py                   # DB connection
-├── services/
-│   └── stockservice.py        # Business logic
-├── etl/
-│   └── loadtransactions.py    # ETL pipeline
-├── jobs/
-│   └── snapshotjob.py         # Daily snapshots
-├── alerts/
-│   └── lowstockalert.py      # Alert system
-├── scripts/
-│   └── generateinventorydata.py # Test data
-└── docker-compose.yml          # PostgreSQL
-`
+IN          → barang masuk
+OUT         → barang keluar
+ADJUSTMENT  → koreksi stok
 
-🚀 Cara Menjalankan (Local Development)
-Setup Database
-`bash
-docker compose up postgres -d
-`
+Validasi yang diterapkan:
 
-Jalankan FastAPI Server
-`bash
-uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
-`
-API ready di: http://localhost:8000
+stok tidak boleh negatif
 
-Generate Test Data
-`bash
-python scripts/generateinventory_data.py
-`
-Menghasilkan: 10 SKU, 2 warehouse, 1000+ transaksi
+validasi tipe transaksi
 
-Metabase Dashboard
-`bash
-docker run -p 3000:3000 --name metabase metabase/metabase
-`
-Akses: http://localhost:3000 → Connect ke PostgreSQL
+perhitungan stok berdasarkan warehouse
 
-API Documentation
-Swagger UI: http://localhost:8000/docs
+2. Perhitungan Stok Otomatis
 
-☁️ Deployment ke Cloud
+Stok dihitung dari ledger transaksi inventory.
+
+Logika perhitungan:
+
+IN  → +qty
+OUT → -qty
+
+Contoh query SQL:
+
+SELECT
+sku,
+SUM(
+CASE
+WHEN type='IN' THEN qty
+WHEN type='OUT' THEN -qty
+END
+) AS stock
+FROM transactions
+GROUP BY sku;
+3. ETL Pipeline
+
+File:
+
+etl/load_transactions.py
+
+Fungsi:
+
+membaca file CSV transaksi
+
+memuat data ke database PostgreSQL
+
+Digunakan untuk simulasi integrasi dengan sistem eksternal seperti:
+
+ERP
+
+Warehouse Management System
+
+Supplier System
+
+4. Snapshot Job
+
+File:
+
+jobs/snapshot_job.py
+
+Fungsi:
+
+membuat snapshot stok harian
+
+menyimpan data historis inventory
+
+Digunakan untuk analisis seperti:
+
+inventory trend
+
+stock monitoring
+
+stock movement analysis
+
+5. Alert System
+
+File:
+
+alerts/low_stock_alert.py
+
+Fungsi:
+
+mendeteksi stok yang berada di bawah safety stock
+
+memberikan alert untuk kebutuhan reorder
+
+6. Data Generator
+
+File:
+
+scripts/generate_inventory_data.py
+
+Script ini digunakan untuk menghasilkan data simulasi.
+
+Dataset yang dibuat:
+
+10 SKU
+2 warehouse
+1000 transaksi
+
+Digunakan untuk menguji dashboard analytics.
+
+Dashboard Analytics
+
+Dashboard dibuat menggunakan:
+
+Metabase
+
+Dashboard yang tersedia:
+
+Inventory Overview
+
+Stock Movement
+
+Top Moving Products
+
+Low Stock Detection
+
+Dashboard ini membantu analisis:
+
+pergerakan stok
+
+produk paling banyak keluar
+
+stok kritis
+
+performa inventory
+
+Struktur Project
+inventory-automation-system
+
+api/
+  main.py
+  routes/
+  schemas/
+
+database/
+  db.py
+
+services/
+  stock_service.py
+
+etl/
+  load_transactions.py
+
+jobs/
+  snapshot_job.py
+
+alerts/
+  low_stock_alert.py
+
+scripts/
+  generate_inventory_data.py
+Cara Menjalankan Project (Local Development)
+1. Jalankan PostgreSQL
+docker compose up postgres
+2. Jalankan FastAPI Server
+uvicorn api.main:app --reload
+
+API akan berjalan di:
+
+http://localhost:8000
+3. Generate Data Simulasi
+python scripts/generate_inventory_data.py
+
+Script ini akan membuat:
+
+10 SKU
+2 warehouse
+1000 transaksi
+4. Jalankan Dashboard Metabase
+docker run -p 3000:3000 metabase/metabase
+
+Buka di browser:
+
+http://localhost:3000
+
+Kemudian hubungkan ke database PostgreSQL.
+
+Dokumentasi API
+
+Swagger UI tersedia di:
+
+http://localhost:8000/docs
+
+Digunakan untuk:
+
+testing endpoint
+
+melihat schema API
+
+dokumentasi otomatis FastAPI
+
+Deployment Cloud
+
+API dapat dideploy menggunakan:
+
 Google Cloud Run
-`bash
+
+Contoh deployment:
+
 gcloud run deploy inventory-api \
-  --source . \
-  --region asia-southeast2 \
-  --allow-unauthenticated \
-  --port 8000
-`
+--source . \
+--region asia-southeast2 \
+--allow-unauthenticated
 
-🔮 Pengembangan Selanjutnya
+Setelah deploy berhasil, API akan memiliki URL publik.
 
-| Fitur | Deskripsi |
-|-------|-----------|
-| Inter-warehouse Transfer | Pindah stok antar gudang |
-| Demand Forecasting | Prediksi kebutuhan stok |
-| Dead Stock Detection | Identifikasi stok mati |
-| ERP Integration | Real SAP/Oracle integration |
-| ML Reorder Point | AI-powered reorder optimization |
+Pengembangan Selanjutnya
 
-🎯 Tujuan Project
+Beberapa fitur yang dapat ditambahkan untuk meningkatkan sistem:
 
-Demonstrasi kemampuan full-stack inventory system:
+transfer inventory antar warehouse
 
-✅ Backend: FastAPI + PostgreSQL  
-✅ Data Pipeline: ETL + Job Scheduling  
-✅ Business Logic: Stock engine + validation  
-✅ Analytics: Metabase dashboard  
-✅ Monitoring: Alert system  
+prediksi reorder stok
 
-Simulasi real-world WMS/ERP backend system
+deteksi dead stock
 
-👨‍💻 Dibuat dengan ❤️ untuk portfolio Backend/Data Engineer
-`
+forecasting demand
 
+integrasi ERP
+
+Tujuan Project
+
+Project ini dibuat untuk mendemonstrasikan kemampuan dalam:
+
+backend development (FastAPI)
+
+database design (PostgreSQL)
+
+ETL pipeline
+
+automation job
+
+data analytics
+
+system architecture
+
+Project ini mensimulasikan inventory backend system seperti yang digunakan pada Warehouse Management System (WMS) atau ERP system.
